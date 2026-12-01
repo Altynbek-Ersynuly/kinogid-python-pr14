@@ -85,8 +85,6 @@ def clear_chat():
 
 with gr.Blocks(
     title="КиноГид — ваш вечер начинается здесь",
-    theme=gr.themes.Soft(primary_hue="amber", secondary_hue="slate"),
-    css=CSS,
 ) as demo:
     gr.HTML("""
         <section id="hero">
@@ -100,7 +98,6 @@ with gr.Blocks(
     conversation_id = gr.State(None)
     chat = gr.Chatbot(
         label="Ваш разговор с КиноГидом",
-        type="messages",
         height=390,
         elem_id="chat",
         placeholder="Комедия для вечера, приключение для семьи или что-то необычное?",
@@ -158,5 +155,6 @@ if __name__ == "__main__":
         server_name="0.0.0.0",
         server_port=int(os.getenv("PORT", "7860")),
         show_error=False,
-        show_api=False,
+        theme=gr.themes.Soft(primary_hue="amber", secondary_hue="slate"),
+        css=CSS,
     )
