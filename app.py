@@ -51,7 +51,11 @@ def answer(message, history, conversation_id):
         return history, message, conversation_id
 
     try:
-        with genai.Client(api_key=api_key) as client:
+        print("Gemini request started", flush=True)
+        with genai.Client(
+            api_key=api_key,
+            http_options={"timeout": 60000, "retry_options": {"attempts": 1}},
+        ) as client:
             request = {
                 "model": MODEL,
                 "input": question,
@@ -60,8 +64,9 @@ def answer(message, history, conversation_id):
             if conversation_id:
                 request["previous_interaction_id"] = conversation_id
 
-            result = client.interactions.create(**request)
+            result = client.interactions.create(**request, timeout=60)
             text = result.output_text
+            print("Gemini request completed", flush=True)
 
         if not text:
             gr.Warning("ИИ не вернул текст. Попробуйте переформулировать вопрос.")
@@ -72,8 +77,9 @@ def answer(message, history, conversation_id):
             {"role": "assistant", "content": text},
         ]
         return updated_history, "", result.id
-    except Exception:
+    except Exception as error:
         # Не показываем посетителю ключ, служебные ответы и трассировку.
+        print(f"Gemini error: {type(error).__name__}", flush=True)
         gr.Warning("ИИ временно недоступен или достигнут лимит. Попробуйте позже.")
         return history, message, conversation_id
 
